@@ -41,6 +41,10 @@
       url = "github:hraban/mac-app-util";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    vzvm = {
+      url = "github:r4v3n6101/vzvm/persistent-ssh-key";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # NixOS
     nixos-hardware = {

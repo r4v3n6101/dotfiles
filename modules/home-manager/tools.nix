@@ -16,6 +16,8 @@
       ];
 
       home = {
+        stateVersion = "26.11";
+
         sessionVariables =
           let
             tv-inline = pkgs.writeShellScriptBin "tv-inline" ''
@@ -42,6 +44,7 @@
                printf '\n'
           '';
         };
+
         fd.enable = true;
         bat.enable = true;
         ripgrep.enable = true;
@@ -60,7 +63,6 @@
 
         direnv = {
           enable = true;
-          enableBashIntegration = true;
           enableFishIntegration = true;
           nix-direnv.enable = true;
         };
@@ -188,11 +190,6 @@
           };
         };
 
-        delta = {
-          enable = true;
-          enableGitIntegration = true;
-        };
-
         git = {
           enable = true;
           signing = {
@@ -214,29 +211,19 @@
           };
         };
 
-        nix-search-tv = {
+        delta = {
           enable = true;
-          enableTelevisionIntegration = true;
+          enableGitIntegration = true;
         };
 
         television = {
           enable = true;
-          enableBashIntegration = true;
           enableFishIntegration = true;
-          settings.shell_integration.channel_triggers = {
-            tldr = [ "tldr" ];
-            git-branch = [
-              "git checkout"
-            ];
-            git-diff = [
-              "git add"
-              "git restore"
-            ];
-            git-log = [
-              "git log"
-              "git show"
-            ];
-          };
+        };
+
+        nix-search-tv = {
+          enable = true;
+          enableTelevisionIntegration = true;
         };
       };
     };
