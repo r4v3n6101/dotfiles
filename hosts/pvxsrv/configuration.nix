@@ -18,16 +18,47 @@ in
     };
 
     modules.nixos.pvxsrv = {
-      documentation.enable = false;
+      nix = {
+        channel.enable = false;
+        optimise.automatic = true;
+        gc = {
+          automatic = true;
+          dates = "weekly";
+          options = "--delete-older-than 14d";
+        };
+        settings = {
+          trusted-users = [
+            "@wheel"
+            "root"
+          ];
+          experimental-features = [
+            "nix-command"
+            "flakes"
+          ];
+        };
+      };
 
       networking = {
         hostName = "pvxsrv";
         domain = "pivozavr.store";
       };
 
-      time.timeZone = "Europe/Stockholm";
+      security.sudo = {
+        enable = true;
+        wheelNeedsPassword = false;
+      };
 
-      system.stateVersion = "25.05";
+      services.openssh = {
+        enable = true;
+        ports = [ 20000 ];
+        settings = {
+          PasswordAuthentication = false;
+          KbdInteractiveAuthentication = false;
+          PermitRootLogin = "no";
+        };
+      };
+
+      system.stateVersion = "27.05";
     };
   };
 }

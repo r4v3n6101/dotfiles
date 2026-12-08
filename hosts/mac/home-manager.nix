@@ -11,7 +11,6 @@ in
     { config, ... }:
     {
       imports = [
-        inputs.mac-app-util.darwinModules.default
         inputs.home-manager.darwinModules.home-manager
       ];
 
@@ -23,7 +22,6 @@ in
         };
         backupFileExtension = "build";
         users.${config.system.primaryUser}.imports = [
-          inputs.mac-app-util.homeManagerModules.default
           homeManager.tools
           homeManager.kitty
           homeManager.nixvim

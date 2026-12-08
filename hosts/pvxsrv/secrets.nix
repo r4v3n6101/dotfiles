@@ -15,7 +15,7 @@
       ];
 
       masterIdentities = [ ];
-      hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIElQRo7iSxrQ/rnEuLQh/srSVzhcS6ziZGcschAjlATC";
+      hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKeR2jKCc/KyGUlW+BV2otWb9/6NoHHr7fJnSB+dmBDT";
       extraEncryptionPubkeys = [
         "age1gpg129dtszlf0fkewgzxd9d6qe680rvu5ttl9cdads"
         hostPubkey

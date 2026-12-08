@@ -70,11 +70,9 @@
 
         autoCmd = [
           {
-            desc = "Hightlight after yanking";
+            desc = "Highlight after yanking";
             event = [ "TextYankPost" ];
-            command = ''
-              silent! lua vim.highlight.on_yank{higroup="IncSearch", timeout=700}
-            '';
+            command = "lua vim.hl.on_yank({ timeout = 700 })";
           }
         ];
 
@@ -95,20 +93,10 @@
         lsp = {
           inlayHints.enable = true;
           semanticTokens.enable = true;
-          codelens.enable = true;
           completion = {
             enable = true;
             settings.autotrigger = true;
           };
-          onAttach = ''
-            -- Format on save
-            vim.api.nvim_create_autocmd('BufWritePre', {
-                buffer = bufnr,
-                callback = function()
-                    vim.lsp.buf.format({ bufnr = bufnr, id = client.id })
-                end,
-            })
-          '';
           keymaps = [
             {
               mode = "n";
@@ -193,11 +181,21 @@
           vim-suda.enable = true;
           web-devicons.enable = true;
           indent-blankline.enable = true;
-          nix-develop.enable = true;
           origami.enable = true;
+          conform-nvim = {
+            enable = true;
+            settings.format_on_save.lsp_format = "fallback";
+          };
           which-key = {
             enable = true;
             settings.delay = 300;
+          };
+          tiny-inline-diagnostic = {
+            enable = true;
+            settings.options = {
+              enable_on_insert = true;
+              enable_on_select = true;
+            };
           };
 
           # mini-s
@@ -211,6 +209,7 @@
               vim.keymap.set("n", "<leader>fc", "<cmd>Pick resume<cr>", { desc = "Continue last search" })
               vim.keymap.set("n", "<leader>ff", "<cmd>Pick files<cr>", { desc = "Find files" })
               vim.keymap.set("n", "<leader>fg", "<cmd>Pick grep_live<cr>", { desc = "Find by grep" })
+              vim.keymap.set("n", "<leader>fs", "<cmd>Pick lsp scope='workspace_symbol_live'<cr>", { desc = "Find workspace symbols" })
               vim.keymap.set("n", "<leader>fb", "<cmd>Pick buffers<cr>", { desc = "Find in opened buffers" })
               vim.keymap.set("n", "<leader>fh", "<cmd>Pick help<cr>", { desc = "Find in help tags" })
               vim.keymap.set("n", "<leader>fr", "<cmd>Pick registers<cr>", { desc = "Find in registers" })
@@ -367,48 +366,48 @@
               end, { desc = "Jump back to treesitter context header" })
             '';
           };
+
           rustaceanvim = {
             enable = true;
-            settings = {
-              server.default_settings.rust-analyzer = {
-                lens = {
-                  enable = true;
-                  implementations.enable = true;
-                  references = {
-                    adt.enable = true;
-                    enumVariant.enable = true;
-                    method.enable = true;
-                    trait.enable = true;
-                  };
-                  run.enable = false;
-                  debug.enable = false;
-                  updateTest.enable = false;
+            settings.server.default_settings.rust-analyzer = {
+              gotoImplementations.filterAdjacentDerives = true;
+              lens = {
+                enable = true;
+                implementations.enable = true;
+                references = {
+                  adt.enable = true;
+                  enumVariant.enable = true;
+                  method.enable = true;
+                  trait.enable = true;
                 };
-                hover.memoryLayout.niches = true;
+                run.enable = false;
+                debug.enable = false;
+                updateTest.enable = false;
+              };
+              hover.memoryLayout.niches = true;
 
-                procMacro.enable = true;
-                cargo.allFeatures = true;
-                completion.autoimport.enable = true;
+              procMacro.enable = true;
+              cargo.features = "all";
+              completion.autoimport.enable = true;
 
-                files.excludeDirs = [
-                  ".direnv"
-                  ".git"
-                  ".gitlab"
-                ];
+              files.exclude = [
+                ".direnv"
+                ".git"
+                ".gitlab"
+              ];
 
-                inlayHints = {
-                  bindingModeHints.enable = true;
-                  closureReturnTypeHints.enable = "always";
-                  discriminantHints.enable = "always";
-                  rangeExclusiveHints.enable = true;
-                  lifetimeElisionHints = {
-                    enable = "skip_trivial";
-                    useParameterNames = true;
-                  };
-                  expressionAdjustmentHints = {
-                    enable = "reborrow";
-                    mode = "postfix";
-                  };
+              inlayHints = {
+                closureCaptureHints.enable = true;
+                closureReturnTypeHints.enable = "always";
+                discriminantHints.enable = "always";
+                implicitDrops.enable = "with_drop_glue";
+                lifetimeElisionHints = {
+                  enable = "skip_trivial";
+                  useParameterNames = true;
+                };
+                expressionAdjustmentHints = {
+                  enable = "reborrow";
+                  mode = "postfix";
                 };
               };
             };
@@ -423,43 +422,6 @@
           vim.keymap.del('n', 'gri')
           vim.keymap.del('n', 'gO')
           vim.keymap.del('i', '<C-s>')
-
-          -- Diagnostics, inlay hints and CodeLens
-          VERBOSE_MODE = false
-          DIAGNOSTICS_VIRTUAL_TEXT = true
-
-          vim.lsp.inlay_hint.enable(VERBOSE_MODE)
-          vim.lsp.codelens.enable(VERBOSE_MODE)
-          vim.diagnostic.config {
-              underline = true,
-              signs = true,
-              severity_sort = true,
-              update_in_insert = true,
-              virtual_text = DIAGNOSTICS_VIRTUAL_TEXT and VERBOSE_MODE,
-              virtual_lines = not DIAGNOSTICS_VIRTUAL_TEXT and VERBOSE_MODE,
-          }
-
-          -- Show/hide diagnostics, inlay hints and CodeLens
-          vim.keymap.set('n', '<leader>t', function()
-              VERBOSE_MODE = not VERBOSE_MODE
-              vim.lsp.inlay_hint.enable(VERBOSE_MODE)
-              vim.lsp.codelens.enable(VERBOSE_MODE)
-              vim.diagnostic.config {
-                  virtual_text = DIAGNOSTICS_VIRTUAL_TEXT and VERBOSE_MODE,
-                  virtual_lines = not DIAGNOSTICS_VIRTUAL_TEXT and VERBOSE_MODE,
-              }
-              vim.cmd [[ normal "hl" ]]
-          end, { desc = "Toggle verbose mode (diagnostics, inlay hints, CodeLens)" })
-
-          -- Change type of diagnostics (virtual lines or virtual text)
-          vim.keymap.set('n', '<leader>l', function()
-              DIAGNOSTICS_VIRTUAL_TEXT = not DIAGNOSTICS_VIRTUAL_TEXT
-              vim.diagnostic.config {
-                  virtual_text = DIAGNOSTICS_VIRTUAL_TEXT and VERBOSE_MODE,
-                  virtual_lines = not DIAGNOSTICS_VIRTUAL_TEXT and VERBOSE_MODE,
-              }
-              vim.cmd [[ normal "hl" ]]
-          end, { desc = "Toggle virtual text/lines for diagnostics" })
         '';
       };
     };

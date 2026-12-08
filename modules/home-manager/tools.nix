@@ -28,11 +28,12 @@
             COMMA_PICKER = "${lib.getExe tv-inline}";
           };
 
-        packages = with pkgs; [
-          xdg-utils
-          man-pages
-          man-pages-posix
-        ];
+        packages = [
+          pkgs.xdg-utils
+          pkgs.man-pages
+          pkgs.man-pages-posix
+        ]
+        ++ lib.optionals isDarwin [ pkgs.iina ];
       };
 
       programs = {
@@ -51,7 +52,6 @@
         gpg.enable = true;
         nh.enable = true;
         radicle.enable = true;
-        codex.enable = true;
 
         nix-index-database.comma.enable = true;
 
@@ -75,6 +75,42 @@
         tealdeer = {
           enable = true;
           enableAutoUpdates = true;
+        };
+
+        git = {
+          enable = true;
+          signing = {
+            signByDefault = true;
+            format = lib.mkForce "openpgp";
+            key = "8D1E07262DFDBD00";
+          };
+          settings = {
+            init.defaultBranch = "master";
+            commit.verbose = true;
+            user = {
+              name = "r4v3n6101";
+              email = "raven6107@gmail.com";
+            };
+            push = {
+              autoSetupRemote = true;
+              followTags = true;
+            };
+          };
+        };
+
+        delta = {
+          enable = true;
+          enableGitIntegration = true;
+        };
+
+        television = {
+          enable = true;
+          enableFishIntegration = true;
+        };
+
+        nix-search-tv = {
+          enable = true;
+          enableTelevisionIntegration = true;
         };
 
         fastfetch = {
@@ -188,42 +224,6 @@
               "colors"
             ];
           };
-        };
-
-        git = {
-          enable = true;
-          signing = {
-            signByDefault = true;
-            format = lib.mkForce "openpgp";
-            key = "8D1E07262DFDBD00";
-          };
-          settings = {
-            init.defaultBranch = "master";
-            commit.verbose = true;
-            user = {
-              name = "r4v3n6101";
-              email = "raven6107@gmail.com";
-            };
-            push = {
-              autoSetupRemote = true;
-              followTags = true;
-            };
-          };
-        };
-
-        delta = {
-          enable = true;
-          enableGitIntegration = true;
-        };
-
-        television = {
-          enable = true;
-          enableFishIntegration = true;
-        };
-
-        nix-search-tv = {
-          enable = true;
-          enableTelevisionIntegration = true;
         };
       };
     };

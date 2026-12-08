@@ -37,22 +37,10 @@
       url = "github:Rubikoid/nix-darwin/add/yggdrasil-module";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    mac-app-util = {
-      url = "github:hraban/mac-app-util";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    vzvm = {
-      url = "github:r4v3n6101/vzvm/persistent-ssh-key";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
 
     # NixOS
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware/master";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    disko = {
-      url = "github:nix-community/disko/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     deploy-rs = {
@@ -62,7 +50,8 @@
 
     # secrets
     secrets = {
-      url = "git+ssh://git@github.com/r4v3n6101/secrets.git";
+      # url = "git+ssh://git@github.com/r4v3n6101/secrets.git";
+      url = "git+file:///Users/r4v3n6101/secrets";
       flake = false;
     };
     agenix = {

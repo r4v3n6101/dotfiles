@@ -1,12 +1,7 @@
-{ inputs, ... }:
 {
   flake.modules.darwin.linux-builder =
     { pkgs, ... }:
     {
-      nixpkgs.overlays = [
-        inputs.vzvm.overlays.default
-      ];
-
       nix.linux-builder = {
         enable = true;
         ephemeral = true;

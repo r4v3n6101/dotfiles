@@ -12,9 +12,9 @@
             nativeBuildInputs = [ pkgs.xz ];
           }
           ''
-            xz -dc "$src" > image
-            dd if=image of="$out" bs=1M skip=8192 count=931497 \
-              iflag=skip_bytes,count_bytes status=none
+            dd of="$out" bs=64K skip=8192 count=931497 iflag=skip_bytes,count_bytes,fullblock \
+              status=none < <(xz -dc "$src")
+            echo "f241f34eba518e899e48a7b521cc93e16b8070f418847fcf4ac481c7f6bdbeb1  $out" | sha256sum -c
           '';
     };
 }

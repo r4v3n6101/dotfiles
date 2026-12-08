@@ -3,12 +3,9 @@
     { pkgs, ... }:
     {
       environment = with pkgs; {
-        shells = [
-          fish
-        ];
+        shells = [ fish ];
         systemPackages = [
           (lib.hiPrio pkgs.uutils-coreutils-noprefix)
-          iina
 
           # Only client
           openssh

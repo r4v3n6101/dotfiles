@@ -1,15 +1,13 @@
-{ inputs, ... }:
 {
   flake.modules.nixos.privex-hardware = {
-    imports = [
-      inputs.disko.nixosModules.disko
-    ];
-
     boot = {
       loader.grub = {
         enable = true;
         efiSupport = false;
+        devices = [ "/dev/sda" ];
+        fsIdentifier = "label";
       };
+
       initrd.availableKernelModules = [
         "virtio"
         "virtio_pci"
@@ -26,54 +24,55 @@
       };
     };
 
-    disko.devices.disk.main = {
-      type = "disk";
-      device = "/dev/sda";
-
-      content = {
-        type = "gpt";
-
-        partitions = {
-          bios = {
-            size = "1M";
-            type = "EF02";
-          };
-
-          boot = {
-            size = "1G";
-
-            content = {
-              type = "filesystem";
-              format = "ext4";
-              mountpoint = "/boot";
-            };
-          };
-
-          swap = {
-            size = "2G";
-
-            content = {
-              type = "swap";
-            };
-          };
-
-          root = {
-            size = "100%";
-
-            content = {
-              type = "filesystem";
-              format = "ext4";
-              mountpoint = "/";
-            };
-          };
-        };
+    fileSystems = {
+      "/" = {
+        device = "/dev/disk/by-label/nixos";
+        fsType = "ext4";
       };
+      "/boot" = {
+        device = "/dev/disk/by-label/BOOT";
+        fsType = "ext4";
+      };
+    };
+
+    swapDevices = [
+      {
+        device = "/swapfile";
+        size = 2048;
+      }
+    ];
+
+    networking = {
+      useNetworkd = true;
+      useDHCP = false;
+      usePredictableInterfaceNames = false;
     };
 
     services.cloud-init = {
       enable = true;
       network.enable = true;
-      ext4.enable = true;
+      settings = {
+        users = [ "default" ];
+        disable_root = true;
+        preserve_hostname = true;
+        ssh_deletekeys = false;
+        system_info = {
+          distro = "nixos";
+          network.renderers = [ "networkd" ];
+          default_user = {
+            name = "admin";
+            groups = [ "wheel" ];
+          };
+        };
+
+        resize_rootfs = true;
+        growpart = {
+          mode = "auto";
+          devices = [ "/" ];
+        };
+      };
     };
+
+    time.timeZone = "Europe/Stockholm";
   };
 }
