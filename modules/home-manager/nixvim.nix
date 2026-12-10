@@ -1,17 +1,14 @@
 { inputs, ... }:
 {
   flake.modules.homeManager.nixvim =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     {
       imports = [
         inputs.nixvim.homeModules.default
       ];
 
       programs.nixvim = {
-        nixpkgs = {
-          source = inputs.nixpkgs;
-          config.allowUnfree = true;
-        };
+        nixpkgs.source = inputs.nixpkgs;
 
         enable = true;
         enableMan = true;
@@ -19,10 +16,9 @@
         viAlias = true;
         vimAlias = true;
         vimdiffAlias = true;
-        withPython3 = true;
 
-        clipboard.providers = {
-          pbcopy.enable = true;
+        clipboard.providers = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+          wl-copy.enable = true;
           xclip.enable = true;
         };
 
@@ -37,12 +33,10 @@
           signcolumn = "yes";
           ignorecase = true;
           smartcase = true;
-          list = false;
           expandtab = true;
           shiftwidth = 4;
           tabstop = 4;
           smartindent = true;
-          termguicolors = true;
           updatetime = 300;
           undofile = true;
           foldlevel = 99;
@@ -72,7 +66,7 @@
           {
             desc = "Highlight after yanking";
             event = [ "TextYankPost" ];
-            command = "lua vim.hl.on_yank({ timeout = 700 })";
+            command = "lua vim.hl.hl_op({ timeout = 700 })";
           }
         ];
 
@@ -81,7 +75,6 @@
           settings = {
             no_italic = true;
             term_colors = true;
-            transparent_background = false;
             color_overrides.mocha = {
               base = "#000000";
               mantle = "#000000";
@@ -91,7 +84,6 @@
         };
 
         lsp = {
-          inlayHints.enable = true;
           semanticTokens.enable = true;
           completion = {
             enable = true;
@@ -193,7 +185,6 @@
           tiny-inline-diagnostic = {
             enable = true;
             settings.options = {
-              enable_on_insert = true;
               enable_on_select = true;
             };
           };
@@ -229,11 +220,9 @@
             settings = {
               highlight = {
                 lsp = false;
-                treesitter = true;
                 load_buffers = true;
               };
               edit.enabled = false;
-              constrain_cursor = true;
               keys = [
                 {
                   __unkeyed-1 = ">";
@@ -257,7 +246,6 @@
             enable = true;
             settings = {
               delete_to_trash = true;
-              default_file_explorer = true;
               win_options.signcolumn = "yes:2";
             };
             luaConfig.post = ''
@@ -276,7 +264,6 @@
               disable_insert_on_commit = true;
               treesitter_diff_highlight = true;
 
-              diff_viewer = "diffview";
               integrations = {
                 mini_pick = true;
                 diffview = true;
@@ -372,8 +359,6 @@
             settings.server.default_settings.rust-analyzer = {
               gotoImplementations.filterAdjacentDerives = true;
               lens = {
-                enable = true;
-                implementations.enable = true;
                 references = {
                   adt.enable = true;
                   enumVariant.enable = true;
@@ -386,9 +371,7 @@
               };
               hover.memoryLayout.niches = true;
 
-              procMacro.enable = true;
               cargo.features = "all";
-              completion.autoimport.enable = true;
 
               files.exclude = [
                 ".direnv"
@@ -422,6 +405,32 @@
           vim.keymap.del('n', 'gri')
           vim.keymap.del('n', 'gO')
           vim.keymap.del('i', '<C-s>')
+
+          local show_inlay_hints = false
+          vim.keymap.set('n', '<leader>t', function()
+            show_inlay_hints = not show_inlay_hints
+            vim.lsp.inlay_hint.enable(show_inlay_hints)
+          end, { desc = 'Toggle inlay hints' })
+
+          local group = vim.api.nvim_create_augroup('InlayHints', {})
+          vim.api.nvim_create_autocmd('InsertEnter', {
+            group = group,
+            callback = function()
+              if show_inlay_hints then
+                vim.lsp.inlay_hint.enable(false)
+              end
+            end,
+          })
+          -- InsertLeave is skipped on Ctrl-C.
+          vim.api.nvim_create_autocmd('ModeChanged', {
+            group = group,
+            pattern = '[iR]*:[^iR]*',
+            callback = function()
+              if show_inlay_hints then
+                vim.lsp.inlay_hint.enable(true)
+              end
+            end,
+          })
         '';
       };
     };

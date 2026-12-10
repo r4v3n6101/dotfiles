@@ -8,7 +8,7 @@
         font = {
           package = pkgs.nerd-fonts.hack;
           name = "Hack Nerd Font Mono Regular";
-          size = 18;
+          size = 17;
         };
         shellIntegration = {
           enableFishIntegration = true;

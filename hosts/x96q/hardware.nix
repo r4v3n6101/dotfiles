@@ -39,6 +39,16 @@
 
       boot = {
         kernelPackages = pkgs.linuxPackagesFor linux-armbian-sunxi64;
+        kernelPatches = [
+          {
+            name = "h616-cpu-pll-notifier";
+            patch = pkgs.fetchpatch {
+              name = "h616-cpu-pll-notifier.patch";
+              url = "https://git.kernel.org/pub/scm/linux/kernel/git/sunxi/linux.git/patch/?id=0ec5e7572ddcb2b3c111cea8850585f1ec82b3db";
+              hash = "sha256-8onHVQx865RKPTgKB6puSQ12q39cvJgndsghs5WeqJY=";
+            };
+          }
+        ];
         kernelModules = [ "g_serial" ];
 
         kernelParams = [
@@ -49,6 +59,8 @@
 
         initrd = {
           includeDefaultModules = false;
+          # Register the GPU power domain before udev loads Panfrost.
+          kernelModules = [ "sun50i_h6_prcm_ppu" ];
           systemd.tpm2.enable = false;
         };
 
@@ -69,7 +81,7 @@
           filter = boardDTB;
           overlays = [
             {
-              name = "usb-console";
+              name = "x96q";
               dtsText = ''
                 /dts-v1/;
                 /plugin/;
