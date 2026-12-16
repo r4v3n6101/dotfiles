@@ -39,9 +39,9 @@ in
         isNormalUser = true;
         initialPassword = "toor";
         openssh.authorizedKeys.keyFiles = [
-          ../../keys/id_r4mac.pub
-          ../../keys/id_rskey.pub
-          ../../keys/id_termius.pub
+          "${inputs.self}/keys/id_r4mac.pub"
+          "${inputs.self}/keys/id_rskey.pub"
+          "${inputs.self}/keys/id_termius.pub"
         ];
         extraGroups = [
           "networkmanager"

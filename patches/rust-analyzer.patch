@@ -1,0 +1,70 @@
+diff --git a/crates/ide-db/src/imports/insert_use.rs b/crates/ide-db/src/imports/insert_use.rs
+index bf7aa77..33e4571 100644
+--- a/crates/ide-db/src/imports/insert_use.rs
++++ b/crates/ide-db/src/imports/insert_use.rs
+@@ -292,7 +292,8 @@ enum ImportGroup {
+     // the order here defines the order of new group inserts
++    CoreAndAlloc,
+     Std,
+     ExternCrate,
+     ThisCrate,
+-    ThisModule,
+     SuperModule,
++    ThisModule,
+     One,
+@@ -318,3 +319,3 @@ impl ImportGroup {
+                 "std" => ImportGroup::Std,
+-                "core" => ImportGroup::Std,
++                "alloc" | "core" => ImportGroup::CoreAndAlloc,
+                 _ => ImportGroup::ExternCrate,
+diff --git a/crates/ide-db/src/imports/insert_use/tests.rs b/crates/ide-db/src/imports/insert_use/tests.rs
+index 34ff7c8..0a6bef2 100644
+--- a/crates/ide-db/src/imports/insert_use/tests.rs
++++ b/crates/ide-db/src/imports/insert_use/tests.rs
+@@ -391,6 +391,46 @@ fn insert_first_matching_group() {
+     )
+ }
+ 
++#[test]
++fn insert_missing_import_groups_in_order() {
++    // A rootless use tree belongs to the last group.
++    let mut before = String::from("use {a::A, b::B};");
++    for path in [
++        "self::local::Item",
++        "super::super::Config",
++        "crate::util::Helper",
++        "serde::Serialize",
++        "std::fs",
++        "core::fmt",
++    ] {
++        let after = format!("use {path};\n\n{before}");
++        check_crate(path, &before, &after);
++        before = after;
++    }
++}
++
++#[test]
++fn insert_alloc_and_core_in_one_group() {
++    let expected = r"use alloc::vec::Vec;
++use core::fmt;
++
++use std::fs;";
++    check_crate(
++        "alloc::vec::Vec",
++        r"use core::fmt;
++
++use std::fs;",
++        expected,
++    );
++    check_crate(
++        "core::fmt",
++        r"use alloc::vec::Vec;
++
++use std::fs;",
++        expected,
++    );
++}
++
+ #[test]
+ fn insert_missing_group_std() {
+     cov_mark::check!(insert_group_new_group);

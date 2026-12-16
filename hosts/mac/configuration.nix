@@ -33,7 +33,7 @@ in
           home = "/Users/${user}";
           shell = pkgs.fish;
           openssh.authorizedKeys.keyFiles = [
-            ../../keys/id_termius.pub
+            "${inputs.self}/keys/id_termius.pub"
           ];
         };
 

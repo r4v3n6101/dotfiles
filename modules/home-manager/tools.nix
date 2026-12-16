@@ -41,7 +41,7 @@
         fish = {
           enable = true;
           functions.fish_greeting = ''
-            ${pkgs.coreutils}/bin/cat ${../../assets/greeting.ansi}
+            ${pkgs.coreutils}/bin/cat ${inputs.self}/assets/greeting.ansi
                printf '\n'
           '';
         };
@@ -118,7 +118,7 @@
 
           settings = {
             logo = {
-              source = "${../../assets/spas-nerukotvorny.ansi}";
+              source = "${inputs.self}/assets/spas-nerukotvorny.ansi";
               type = "file-raw";
               padding = {
                 right = 3;

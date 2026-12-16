@@ -168,6 +168,16 @@
           };
         };
 
+        dependencies.rust-analyzer = {
+          packageFallback = false;
+
+          package = pkgs.rust-analyzer.override {
+            rust-analyzer-unwrapped = pkgs.rust-analyzer-unwrapped.overrideAttrs (old: {
+              patches = (old.patches or [ ]) ++ [ "${inputs.self}/patches/rust-analyzer.patch" ];
+            });
+          };
+        };
+
         plugins = {
           lualine.enable = true;
           vim-suda.enable = true;
@@ -369,6 +379,15 @@
               hover.memoryLayout.niches = true;
 
               cargo.features = "all";
+
+              imports = {
+                prefix = "self";
+                granularity = {
+                  group = "crate";
+                  enforce = true;
+                };
+                group.enable = true;
+              };
 
               files.exclude = [
                 ".direnv"
