@@ -339,10 +339,7 @@
           treesitter = {
             enable = true;
             indent.enable = true;
-            highlight = {
-              enable = true;
-              disable = [ "rust" ];
-            };
+            highlight.enable = true;
           };
           treesitter-context = {
             enable = true;

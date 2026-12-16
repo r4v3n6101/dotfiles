@@ -55,12 +55,8 @@
           ShowRemovableMediaOnDesktop = true;
         };
         loginwindow = {
+          GuestEnabled = false;
           DisableConsoleAccess = true;
-          RestartDisabled = true;
-          ShutDownDisabled = true;
-          PowerOffDisabledWhileLoggedIn = true;
-          ShutDownDisabledWhileLoggedIn = true;
-          RestartDisabledWhileLoggedIn = true;
         };
       };
     };
